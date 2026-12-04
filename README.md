@@ -4,6 +4,8 @@ A Flask and SQLite web application for looking up and updating customer account 
 
 The portal is built around a call-centre workflow: an agent signs in, enters a customer's account reference number into the search bar, and views or updates their contact details. Both standard agents and admins can manage customer contact information, while user management is restricted to admins.
 
+**Live instance (Azure):** https://customermanagementportal-gdczd4a6dye5hqgd.ukwest-01.azurewebsites.net/ *(hosted on the free F1 tier, so the first request after inactivity may take ~15 seconds to wake up).*
+
 ## Features
 
 - **Authentication & RBAC:** All routes require sign-in via `/login`.
@@ -42,7 +44,7 @@ The codebase separates data access, business/routing logic, and presentation:
 - `run.py` — Development server entry point.
 - `test_app.py` — `unittest` suite covering auth, RBAC, search, tabs, CRUD, and ViewModels.
 
-## Running the App
+## Running Locally
 
 1. Install dependencies:
    ```powershell
@@ -62,3 +64,10 @@ The codebase separates data access, business/routing logic, and presentation:
 ```powershell
 python -m unittest test_app.py -v
 ```
+
+## Azure Hosting
+
+The app is deployed to **Azure App Service (Linux, Free F1)** via GitHub Actions on pushes to `main`:
+
+- **Startup command:** `gunicorn --bind=0.0.0.0 --timeout 600 run:app`
+- **App settings:** `SECRET_KEY`, `SCM_DO_BUILD_DURING_DEPLOYMENT=1`, and `DATABASE_URL=sqlite:////home/cabot_financial.db` (so the SQLite file persists in `/home` across restarts).
