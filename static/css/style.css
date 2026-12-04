@@ -1,0 +1,547 @@
+/* Cabot Financial Customer Management System Stylesheet */
+:root {
+    --cabot-primary: #002d62;       /* Deep Cabot Navy */
+    --cabot-primary-light: #0d47a1;
+    --cabot-accent: #0088cc;        /* Cabot Cyan Accent */
+    --cabot-accent-hover: #006699;
+    --cabot-gold: #f59e0b;          /* Accent Gold */
+    --cabot-success: #10b981;
+    --cabot-danger: #ef4444;
+    --cabot-dark: #0f172a;
+    --cabot-gray-bg: #f8fafc;
+    --cabot-card-border: #e2e8f0;
+    --cabot-text-muted: #64748b;
+}
+
+body {
+    background-color: var(--cabot-gray-bg);
+    color: #1e293b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header & Navbar */
+.cabot-navbar {
+    background: linear-gradient(135deg, #001f3f 0%, #002d62 100%);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    padding: 0.75rem 1.5rem;
+}
+
+.cabot-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.3px;
+}
+
+.cabot-brand:hover {
+    color: #e2e8f0;
+}
+
+.cabot-logo-img {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Open Account Tabs Strip */
+.account-tabs-strip {
+    background-color: #eef2f6;
+    border-bottom: 1px solid var(--cabot-card-border);
+    padding-top: 0.5rem;
+}
+
+.account-tabs-list {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.account-tab-pill {
+    display: inline-flex;
+    align-items: center;
+    background-color: #dce4ee;
+    border: 1px solid #cbd5e1;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    transition: background-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.account-tab-pill:hover {
+    background-color: #e8eef5;
+}
+
+.account-tab-pill.active {
+    background-color: var(--cabot-gray-bg);
+    border-color: var(--cabot-card-border);
+    position: relative;
+    z-index: 2;
+}
+
+.account-tab-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.5rem 0.75rem 0.5rem 0.9rem;
+    color: #334155;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.account-tab-pill.active .account-tab-link {
+    color: var(--cabot-primary);
+    font-weight: 700;
+}
+
+.account-tab-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.account-tab-close:hover {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #dc2626;
+}
+
+.cabot-sub-brand {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+}
+
+/* Search Bar in Navbar */
+.nav-search-container {
+    position: relative;
+    max-width: 420px;
+    width: 100%;
+}
+
+.nav-search-input {
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff !important;
+    border-radius: 24px;
+    padding-left: 2.5rem;
+    padding-right: 1rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.nav-search-input::placeholder {
+    color: #94a3b8;
+}
+
+.nav-search-input:focus {
+    background-color: #ffffff;
+    color: #0f172a !important;
+    border-color: var(--cabot-accent);
+    box-shadow: 0 0 0 4px rgba(0, 136, 204, 0.25);
+}
+
+.nav-search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none;
+    transition: color 0.2s;
+}
+
+.nav-search-input:focus + .nav-search-icon,
+.nav-search-container:focus-within .nav-search-icon {
+    color: var(--cabot-primary);
+}
+
+/* Autocomplete suggestions dropdown */
+.search-autocomplete-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-radius: 8px;
+    margin-top: 6px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--cabot-card-border);
+    z-index: 1050;
+    overflow: hidden;
+    display: none;
+}
+
+.search-autocomplete-item {
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    text-decoration: none;
+    color: #1e293b;
+    transition: background-color 0.15s ease;
+}
+
+.search-autocomplete-item:last-child {
+    border-bottom: none;
+}
+
+.search-autocomplete-item:hover {
+    background-color: #f1f5f9;
+    color: var(--cabot-primary);
+}
+
+/* Role Badges */
+.role-badge-admin {
+    background-color: rgba(16, 185, 129, 0.18);
+    color: #065f46;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.role-badge-standard {
+    background-color: rgba(245, 158, 11, 0.18);
+    color: #92400e;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.role-switcher-dropdown {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.role-switcher-dropdown:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+/* Dashboard Metric Cards */
+.metric-card {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid var(--cabot-card-border);
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 100%;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.metric-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--cabot-text-muted);
+    margin-bottom: 0.4rem;
+}
+
+.metric-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.metric-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+/* Tables */
+.cabot-table-container {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid var(--cabot-card-border);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.cabot-table {
+    margin-bottom: 0;
+}
+
+.cabot-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.cabot-table tbody td {
+    padding: 1rem 1.25rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+}
+
+.cabot-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Account Reference Badge */
+.acc-ref-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--cabot-primary);
+    background-color: #e0f2fe;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid #bae6fd;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.acc-ref-badge:hover {
+    background-color: #bae6fd;
+    color: #0369a1;
+}
+
+/* Financial Status Badges */
+.status-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+.status-active {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.status-arrangement {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.status-settled {
+    background-color: #d1fae5;
+    color: #047857;
+}
+
+.status-review {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+}
+
+/* Detail Card & Structured Tables */
+.detail-card {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid var(--cabot-card-border);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+
+.detail-card-header {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--cabot-card-border);
+    padding: 1rem 1.5rem;
+}
+
+/* Executive Customer Profile Header */
+.customer-header-card {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid var(--cabot-card-border);
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    margin-bottom: 1.5rem;
+}
+
+.customer-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #002d62 0%, #0088cc 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0, 45, 98, 0.25);
+    flex-shrink: 0;
+}
+
+/* Structured Key-Value Specification Table */
+.spec-table {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.spec-table tr {
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.spec-table tr:last-child {
+    border-bottom: none;
+}
+
+.spec-table th.spec-label {
+    width: 38%;
+    background-color: #fafbfc;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.85rem 1.25rem;
+    vertical-align: middle;
+    border-right: 1px solid #f1f5f9;
+}
+
+.spec-table td.spec-value {
+    padding: 0.85rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #0f172a;
+    vertical-align: middle;
+}
+
+/* Contact Channel Card */
+.contact-channel-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1rem 1.15rem;
+    height: 100%;
+    transition: all 0.2s ease;
+}
+
+.contact-channel-card:hover {
+    border-color: #cbd5e1;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.contact-channel-type {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--cabot-text-muted);
+    margin-bottom: 0.35rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.contact-channel-val {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+/* Postal Slip Preview */
+.postal-slip {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 1.25rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #1e293b;
+}
+
+/* Buttons */
+.btn-cabot-primary {
+    background-color: var(--cabot-primary);
+    border-color: var(--cabot-primary);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.btn-cabot-primary:hover {
+    background-color: #001f3f;
+    border-color: #001f3f;
+    color: #ffffff;
+}
+
+.btn-cabot-accent {
+    background-color: var(--cabot-accent);
+    border-color: var(--cabot-accent);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.btn-cabot-accent:hover {
+    background-color: var(--cabot-accent-hover);
+    border-color: var(--cabot-accent-hover);
+    color: #ffffff;
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+    background: #ffffff;
+    border-top: 1px solid var(--cabot-card-border);
+    padding: 1.5rem 0;
+    color: var(--cabot-text-muted);
+    font-size: 0.85rem;
+}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - Cabot Financial{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="p-4 text-center text-white"
+                style="background: linear-gradient(135deg, #001f3f 0%, #002d62 100%);">
+                <img src="{{ url_for('static', filename='img/cabot-logo.png') }}" alt="Cabot Financial"
+                    class="mx-auto mb-2 rounded-3 shadow-sm" style="width: 56px; height: 56px;">
+                <p class="small text-white-50 mb-0">Customer Management Portal</p>
+            </div>
+
+            <div class="card-body p-4 p-md-5 bg-white">
+
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person text-muted"></i></span>
+                            <input type="text" class="form-control" id="username" name="username"
+                                placeholder="Enter username" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock text-muted"></i></span>
+                            <input type="password" class="form-control" id="password" name="password"
+                                placeholder="Enter password" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-cabot-primary w-100 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

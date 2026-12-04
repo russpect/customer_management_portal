@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Cabot Financial - Customer Management Portal{% endblock %}
+
+{% block content %}
+{% if vm and vm.not_found %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert alert-warning d-flex align-items-center shadow-sm mb-0" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+            <div>
+                {% if vm.invalid_format %}
+                    Account Reference Numbers must be purely numeric (e.g. <code>10001</code>). You entered <strong>"{{ vm.search_query }}"</strong>.
+                {% else %}
+                    No customer account was found with Account Reference <strong>#{{ vm.search_query }}</strong>.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

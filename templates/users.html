@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Cabot Financial{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark">User Access Management</h3>
+        <div class="text-muted small">
+            View, add, edit, reset passwords, and enable or disable portal users
+        </div>
+    </div>
+    <a href="{{ url_for('account.index') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> {{ 'Back to Account' if vm.has_open_tabs else 'Back to Search' }}
+    </a>
+</div>
+
+<div class="detail-card">
+    <div class="detail-card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-dark fs-6">
+            <i class="bi bi-people text-primary me-2"></i> Portal Users ({{ vm.total_users }})
+        </h5>
+        <button type="button" class="btn btn-sm btn-cabot-accent" data-bs-toggle="modal" data-bs-target="#addUserModal">
+            <i class="bi bi-person-plus-fill me-1"></i> Add User
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table cabot-table align-middle">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in vm.users %}
+                <tr>
+                    <td class="font-monospace fw-bold text-primary">{{ u.username }}</td>
+                    <td class="fw-medium">
+                        {{ u.full_name }}
+                        {% if u.is_current_user %}
+                        <span class="badge bg-light text-muted border ms-1">You</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {{ u.role_badge_class }} text-capitalize">{{ u.role_name }}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge {{ u.status_badge_class }}">{{ u.status_label }}</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary btn-edit-user"
+                            title="Edit User"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editUserModal"
+                            data-action="{{ url_for('users.update_user', user_id=u.id) }}"
+                            data-username="{{ u.username }}"
+                            data-fullname="{{ u.full_name }}"
+                            data-role-id="{{ u.role_id }}"
+                            data-active="{{ 'true' if u.is_active else 'false' }}"
+                        >
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-primary ms-1 btn-reset-password"
+                            title="Reset Password"
+                            data-bs-toggle="modal"
+                            data-bs-target="#resetPasswordModal"
+                            data-action="{{ url_for('users.reset_user_password', user_id=u.id) }}"
+                            data-username="{{ u.username }}"
+                        >
+                            <i class="bi bi-key"></i>
+                        </button>
+                        {% if not u.is_current_user %}
+                        <form
+                            action="{{ url_for('users.toggle_user_status', user_id=u.id) }}"
+                            method="POST"
+                            class="d-inline confirm-submit"
+                            data-confirm-title="{{ 'Confirm Disable User' if u.is_active else 'Confirm Enable User' }}"
+                            data-confirm-message="Are you sure you want to {{ 'disable' if u.is_active else 'enable' }} user {{ u.username }}?"
+                            data-confirm-variant="{{ 'danger' if u.is_active else 'primary' }}"
+                            data-confirm-button="{{ 'Yes, Disable' if u.is_active else 'Yes, Enable' }}"
+                        >
+                            <button
+                                type="submit"
+                                class="btn btn-sm {{ 'btn-outline-danger' if u.is_active else 'btn-outline-success' }} ms-1"
+                                title="{{ 'Disable User' if u.is_active else 'Enable User' }}"
+                            >
+                                <i class="bi {{ 'bi-person-slash' if u.is_active else 'bi-person-check' }}"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal: Add User -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                action="{{ url_for('users.add_user') }}"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Add User"
+                data-confirm-message="Are you sure you want to create this new portal user?"
+                data-confirm-variant="primary"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Add New User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" name="full_name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Role</label>
+                        <select name="role_id" class="form-select" required>
+                            {% for role in vm.roles %}
+                            <option value="{{ role.id }}" class="text-capitalize">{{ role.display_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="is_active" id="addUserIsActive" checked>
+                        <label class="form-check-label fw-semibold" for="addUserIsActive">Active</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Add User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Edit User -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                id="editUserForm"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Update User"
+                data-confirm-message="Are you sure you want to save changes to this user?"
+                data-confirm-variant="warning"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Edit User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username</label>
+                        <input type="text" name="username" id="editUserUsername" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" name="full_name" id="editUserFullName" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Role</label>
+                        <select name="role_id" id="editUserRoleId" class="form-select" required>
+                            {% for role in vm.roles %}
+                            <option value="{{ role.id }}" class="text-capitalize">{{ role.display_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="is_active" id="editUserIsActive">
+                        <label class="form-check-label fw-semibold" for="editUserIsActive">Active</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Reset Password -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                id="resetPasswordForm"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Reset Password"
+                data-confirm-message="Are you sure you want to reset the password for this user?"
+                data-confirm-variant="warning"
+                data-confirm-button="Yes, Reset Password"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Reset Password for <span id="resetPasswordUsername" class="text-primary"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">New Password</label>
+                        <input type="password" name="new_password" id="resetNewPassword" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Confirm New Password</label>
+                        <input type="password" name="confirm_password" id="resetConfirmPassword" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

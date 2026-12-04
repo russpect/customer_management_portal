@@ -1,0 +1,557 @@
+{% extends "base.html" %}
+
+{% block title %}Cabot Financial - Account #{{ vm.account_reference }}{% endblock %}
+
+{% block content %}
+<!-- Top Bar -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-1 text-dark">
+            {{ vm.full_name }}
+            <span class="acc-ref-badge fs-5 ms-2">#{{ vm.account_reference }}</span>
+        </h3>
+        <div class="text-muted small">
+            Customer &amp; Account Details
+        </div>
+    </div>
+</div>
+
+<!-- 1. Customer & Account Summary -->
+<div class="detail-card">
+    <div class="detail-card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-dark fs-6">
+            <i class="bi bi-person-badge text-primary me-2"></i> Account &amp; Customer Information
+        </h5>
+        <button type="button" class="btn btn-sm btn-cabot-accent" data-bs-toggle="modal" data-bs-target="#editCustomerModal">
+            <i class="bi bi-pencil-square me-1"></i> Edit Details
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="spec-table">
+            <tbody>
+                <tr>
+                    <th scope="row" class="spec-label">Account Reference</th>
+                    <td class="spec-value font-monospace fw-bold text-primary">#{{ vm.account_reference }}</td>
+                    <th scope="row" class="spec-label">Current Balance</th>
+                    <td class="spec-value fw-bold text-dark fs-5">{{ vm.formatted_balance }}</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="spec-label">First Name</th>
+                    <td class="spec-value">{{ vm.first_name }}</td>
+                    <th scope="row" class="spec-label">Original Creditor</th>
+                    <td class="spec-value">{{ vm.original_creditor }}</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="spec-label">Last Name</th>
+                    <td class="spec-value">{{ vm.last_name }}</td>
+                    <th scope="row" class="spec-label"></th>
+                    <td class="spec-value"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- 2. Phone Numbers (Mobile, Home, Work) -->
+    <div class="col-lg-6">
+        <div class="detail-card h-100 mb-0">
+            <div class="detail-card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark fs-6">
+                    <i class="bi bi-telephone text-primary me-2"></i> Phone Numbers
+                </h5>
+                <button type="button" class="btn btn-sm btn-cabot-accent" data-bs-toggle="modal" data-bs-target="#addPhoneModal">
+                    <i class="bi bi-plus-lg me-1"></i> Add Phone
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table cabot-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Phone Number</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for phone in vm.phones %}
+                        <tr>
+                            <td><span class="badge bg-light text-dark border">{{ phone.phone_type }}</span></td>
+                            <td class="fw-medium">{{ phone.phone_number }}</td>
+                            <td class="text-end text-nowrap">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-secondary btn-edit-phone"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editPhoneModal"
+                                    data-action="{{ url_for('account.update_phone', account_ref=vm.account_reference, phone_id=phone.id) }}"
+                                    data-type="{{ phone.phone_type }}"
+                                    data-number="{{ phone.phone_number }}"
+                                >
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <form
+                                    action="{{ url_for('account.delete_phone', account_ref=vm.account_reference, phone_id=phone.id) }}"
+                                    method="POST"
+                                    class="d-inline confirm-submit"
+                                    data-confirm-title="Confirm Delete Phone Number"
+                                    data-confirm-message="Are you sure you want to delete {{ phone.phone_type }} phone number {{ phone.phone_number }}?"
+                                    data-confirm-variant="danger"
+                                >
+                                    <button type="submit" class="btn btn-sm btn-outline-danger ms-1">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">No phone numbers on this account.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Email Addresses -->
+    <div class="col-lg-6">
+        <div class="detail-card h-100 mb-0">
+            <div class="detail-card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark fs-6">
+                    <i class="bi bi-envelope text-primary me-2"></i> Email Addresses
+                </h5>
+                <button type="button" class="btn btn-sm btn-cabot-accent" data-bs-toggle="modal" data-bs-target="#addEmailModal">
+                    <i class="bi bi-plus-lg me-1"></i> Add Email
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table cabot-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Email Address</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for email in vm.emails %}
+                        <tr>
+                            <td><span class="badge bg-light text-dark border">{{ email.email_type }}</span></td>
+                            <td class="fw-medium">{{ email.email_address }}</td>
+                            <td class="text-end text-nowrap">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-secondary btn-edit-email"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editEmailModal"
+                                    data-action="{{ url_for('account.update_email', account_ref=vm.account_reference, email_id=email.id) }}"
+                                    data-type="{{ email.email_type }}"
+                                    data-email="{{ email.email_address }}"
+                                >
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <form
+                                    action="{{ url_for('account.delete_email', account_ref=vm.account_reference, email_id=email.id) }}"
+                                    method="POST"
+                                    class="d-inline confirm-submit"
+                                    data-confirm-title="Confirm Delete Email"
+                                    data-confirm-message="Are you sure you want to delete email address {{ email.email_address }}?"
+                                    data-confirm-variant="danger"
+                                >
+                                    <button type="submit" class="btn btn-sm btn-outline-danger ms-1">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">No email addresses on this account.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Addresses -->
+<div class="detail-card mt-4">
+    <div class="detail-card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-dark fs-6">
+            <i class="bi bi-geo-alt text-primary me-2"></i> Addresses
+        </h5>
+        <button type="button" class="btn btn-sm btn-cabot-accent" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+            <i class="bi bi-plus-lg me-1"></i> Add Address
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table cabot-table align-middle">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Address Line 1</th>
+                    <th>Address Line 2</th>
+                    <th>Town</th>
+                    <th>County</th>
+                    <th>Postcode</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for address in vm.addresses %}
+                <tr>
+                    <td><span class="badge bg-light text-dark border">{{ address.address_type }}</span></td>
+                    <td class="fw-medium">{{ address.address_line_1 }}</td>
+                    <td class="text-muted">{{ address.address_line_2 or '—' }}</td>
+                    <td>{{ address.town }}</td>
+                    <td class="text-muted">{{ address.county or '—' }}</td>
+                    <td class="font-monospace fw-bold text-primary">{{ address.postcode }}</td>
+                    <td class="text-end text-nowrap">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary btn-edit-address"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editAddressModal"
+                            data-action="{{ url_for('account.update_address', account_ref=vm.account_reference, address_id=address.id) }}"
+                            data-type="{{ address.address_type }}"
+                            data-line1="{{ address.address_line_1 }}"
+                            data-line2="{{ address.address_line_2 }}"
+                            data-town="{{ address.town }}"
+                            data-county="{{ address.county }}"
+                            data-postcode="{{ address.postcode }}"
+                        >
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <form
+                            action="{{ url_for('account.delete_address', account_ref=vm.account_reference, address_id=address.id) }}"
+                            method="POST"
+                            class="d-inline confirm-submit"
+                            data-confirm-title="Confirm Delete Address"
+                            data-confirm-message="Are you sure you want to delete the {{ address.address_type }} address ({{ address.postcode }})?"
+                            data-confirm-variant="danger"
+                        >
+                            <button type="submit" class="btn btn-sm btn-outline-danger ms-1">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No addresses on this account.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal: Edit Customer Details -->
+<div class="modal fade" id="editCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                action="{{ url_for('account.update_customer_account', account_ref=vm.account_reference) }}"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Customer Update"
+                data-confirm-message="Are you sure you want to save these changes to customer account #{{ vm.account_reference }}?"
+                data-confirm-variant="warning"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Edit Customer Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">First Name</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ vm.first_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ vm.last_name }}" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Add Phone Number -->
+<div class="modal fade" id="addPhoneModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                action="{{ url_for('account.add_phone', account_ref=vm.account_reference) }}"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Add Phone Number"
+                data-confirm-message="Are you sure you want to add this new phone number to account #{{ vm.account_reference }}?"
+                data-confirm-variant="primary"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Add Phone Number</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Phone Type</label>
+                        <select name="phone_type" class="form-select" required>
+                            <option value="Mobile">Mobile</option>
+                            <option value="Home">Home</option>
+                            <option value="Work">Work</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Phone Number</label>
+                        <input type="text" name="phone_number" class="form-control" placeholder="e.g. 07700 900123" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Add Phone Number</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Edit Phone Number -->
+<div class="modal fade" id="editPhoneModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                id="editPhoneForm"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Update Phone Number"
+                data-confirm-message="Are you sure you want to update this phone number?"
+                data-confirm-variant="warning"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Edit Phone Number</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Phone Type</label>
+                        <select name="phone_type" id="editPhoneType" class="form-select" required>
+                            <option value="Mobile">Mobile</option>
+                            <option value="Home">Home</option>
+                            <option value="Work">Work</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Phone Number</label>
+                        <input type="text" name="phone_number" id="editPhoneNumber" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Update Phone Number</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Add Email -->
+<div class="modal fade" id="addEmailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                action="{{ url_for('account.add_email', account_ref=vm.account_reference) }}"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Add Email Address"
+                data-confirm-message="Are you sure you want to add this email address to account #{{ vm.account_reference }}?"
+                data-confirm-variant="primary"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Add Email Address</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Type</label>
+                        <select name="email_type" class="form-select" required>
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        <input type="email" name="email_address" class="form-control" placeholder="name@example.co.uk" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Add Email</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Edit Email -->
+<div class="modal fade" id="editEmailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                id="editEmailForm"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Update Email Address"
+                data-confirm-message="Are you sure you want to update this email address?"
+                data-confirm-variant="warning"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Edit Email Address</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Type</label>
+                        <select name="email_type" id="editEmailType" class="form-select" required>
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        <input type="email" name="email_address" id="editEmailAddress" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Update Email</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Add Address -->
+<div class="modal fade" id="addAddressModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                action="{{ url_for('account.add_address', account_ref=vm.account_reference) }}"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Add Address"
+                data-confirm-message="Are you sure you want to add this new address to account #{{ vm.account_reference }}?"
+                data-confirm-variant="primary"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Add Address</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Address Type</label>
+                            <select name="address_type" class="form-select" required>
+                                <option value="Home">Home</option>
+                                <option value="Correspondence">Correspondence</option>
+                                <option value="Previous">Previous</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Address Line 1</label>
+                            <input type="text" name="address_line_1" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Address Line 2</label>
+                            <input type="text" name="address_line_2" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Town</label>
+                            <input type="text" name="town" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">County</label>
+                            <input type="text" name="county" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Postcode</label>
+                            <input type="text" name="postcode" class="form-control font-monospace" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Add Address</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Edit Address -->
+<div class="modal fade" id="editAddressModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form
+                id="editAddressForm"
+                method="POST"
+                class="confirm-submit"
+                data-confirm-title="Confirm Update Address"
+                data-confirm-message="Are you sure you want to update this address?"
+                data-confirm-variant="warning"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Edit Address</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Address Type</label>
+                            <select name="address_type" id="editAddressType" class="form-select" required>
+                                <option value="Home">Home</option>
+                                <option value="Correspondence">Correspondence</option>
+                                <option value="Previous">Previous</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Address Line 1</label>
+                            <input type="text" name="address_line_1" id="editAddressLine1" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Address Line 2</label>
+                            <input type="text" name="address_line_2" id="editAddressLine2" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Town</label>
+                            <input type="text" name="town" id="editAddressTown" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">County</label>
+                            <input type="text" name="county" id="editAddressCounty" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Postcode</label>
+                            <input type="text" name="postcode" id="editAddressPostcode" class="form-control font-monospace" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cabot-primary">Update Address</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
