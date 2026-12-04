@@ -18,10 +18,8 @@ The portal is built around a call-centre workflow: an agent signs in, enters a c
 
 | Username | Password | Role |
 | :--- | :--- | :--- |
-| `admin` | `admin123!` | `admin` |
-| `jbloggs` | `user123` | `standard` |
-
-*(Note: on a brand-new empty database, `seed_data.py` seeds `admin` with `admin123`; the included `cabot_financial.db` has `admin` set to `admin123!`.)*
+| `admin` | `testadmin123!` | `admin` |
+| `jbloggs` | `testuser123!` | `standard` |
 
 Sample customer accounts (`10001` to `10008`, e.g. `10001` for James Holloway) are also seeded into `cabot_financial.db` on first run.
 

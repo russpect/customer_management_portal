@@ -29,14 +29,14 @@ def seed_database():
             role_id=admin_role.id,
             full_name='Admin'
         )
-        admin_user.set_password('admin123')
+        admin_user.set_password('testadmin123!')
 
         standard_user = User(
             username='jbloggs',
             role_id=standard_role.id,
             full_name='Joe Bloggs (Standard Agent)'
         )
-        standard_user.set_password('user123')
+        standard_user.set_password('testuser123!')
 
         db.session.add(admin_user)
         db.session.add(standard_user)

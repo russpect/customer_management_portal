@@ -54,7 +54,7 @@ class CabotFinancialTestCase(unittest.TestCase):
         res = self.client.get('/account/10001', follow_redirects=True)
         self.assertIn(b'Sign In - Cabot Financial', res.data)
 
-        login_res = self.login('jbloggs', 'user123')
+        login_res = self.login('jbloggs', 'testuser123!')
         self.assertEqual(login_res.status_code, 200)
         self.assertIn(b'Joe Bloggs (Standard Agent)', login_res.data)
         self.assertIn(b'auto-hide-toast', login_res.data)
@@ -85,7 +85,7 @@ class CabotFinancialTestCase(unittest.TestCase):
 
     def test_home_page_shows_no_customer_list(self):
         """Home page only displays the navbar lookup bar and blank workspace without customer records."""
-        self.login('jbloggs', 'user123')
+        self.login('jbloggs', 'testuser123!')
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Customer Management Portal', response.data)
@@ -96,7 +96,7 @@ class CabotFinancialTestCase(unittest.TestCase):
 
     def test_multi_account_tabs(self):
         """Searching multiple accounts opens tabs for each and allows toggling and closing."""
-        self.login('jbloggs', 'user123')
+        self.login('jbloggs', 'testuser123!')
         # Open first account tab
         res1 = self.client.get('/search?q=10001', follow_redirects=True)
         self.assertEqual(res1.status_code, 200)
@@ -131,7 +131,7 @@ class CabotFinancialTestCase(unittest.TestCase):
 
     def test_search_by_account_reference(self):
         """Searching an exact numeric account reference opens that account's details."""
-        self.login('jbloggs', 'user123')
+        self.login('jbloggs', 'testuser123!')
         response = self.client.get('/search?q=10001', follow_redirects=True)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'James Holloway', response.data)
@@ -145,7 +145,7 @@ class CabotFinancialTestCase(unittest.TestCase):
 
     def test_search_invalid_or_missing_account(self):
         """Non-numeric or unknown account numbers do not display any customer records."""
-        self.login('jbloggs', 'user123')
+        self.login('jbloggs', 'testuser123!')
         res_bad = self.client.get('/search?q=abc')
         self.assertEqual(res_bad.status_code, 200)
         self.assertIn(b'must be purely numeric', res_bad.data)
@@ -156,7 +156,7 @@ class CabotFinancialTestCase(unittest.TestCase):
 
     def test_standard_user_can_edit_accounts_but_not_manage_users(self):
         """Standard role can view and edit searched accounts, but gets 403 on admin user management."""
-        self.login('jbloggs', 'user123')
+        self.login('jbloggs', 'testuser123!')
 
         res = self.client.get('/account/10001')
         self.assertEqual(res.status_code, 200)
@@ -183,7 +183,7 @@ class CabotFinancialTestCase(unittest.TestCase):
 
     def test_admin_user_management(self):
         """Admin role can view, add, edit, reset passwords, and disable/enable users."""
-        self.login('admin', 'admin123')
+        self.login('admin', 'testadmin123!')
 
         home_res = self.client.get('/')
         self.assertIn(b'Manage Users', home_res.data)
@@ -244,7 +244,7 @@ class CabotFinancialTestCase(unittest.TestCase):
         self.assertIn(b'This account has been disabled.', disabled_login.data)
 
         # Re-login as admin and re-enable user
-        self.login('admin', 'admin123')
+        self.login('admin', 'testadmin123!')
         self.client.post(f'/users/{new_user.id}/toggle-status', follow_redirects=True)
         self.assertTrue(UserRepository.get_by_id(new_user.id).is_active)
 
@@ -254,7 +254,7 @@ class CabotFinancialTestCase(unittest.TestCase):
 
     def test_admin_crud_on_account_details(self):
         """Admin role can update customer info and perform CRUD on phones, emails, and addresses."""
-        self.login('admin', 'admin123')
+        self.login('admin', 'testadmin123!')
 
         # 1. Update customer name (creditor and balance remain non-editable)
         res = self.client.post('/account/10001/update', data={
