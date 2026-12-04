@@ -5,7 +5,7 @@ and CRUD operations on phone numbers, email addresses, addresses, and customer d
 """
 import unittest
 from app import create_app
-from models import db, Role, User, Account, PhoneNumber, EmailAddress, Address
+from models import db, Role, User, Customer, Account, PhoneNumber, EmailAddress, Address
 from repository import AccountRepository, UserRepository, RoleRepository
 from config import Config
 from view_models import AccountDetailViewModel, UserManagementViewModel, NavbarViewModel
@@ -382,6 +382,101 @@ class CabotFinancialTestCase(unittest.TestCase):
         self.assertTrue(nav_vm.is_admin)
         self.assertEqual(len(nav_vm.open_tabs), 1)
         self.assertEqual(nav_vm.open_tabs[0].account_reference, 10001)
+
+    def test_user_pagination(self):
+        """User management paginates users according to ITEMS_PER_PAGE (10 per page)."""
+        self.login('admin', 'testadmin123!')
+        standard_role = RoleRepository.get_by_name('standard')
+
+        # Seed enough users to exceed 10 per page
+        for i in range(1, 11):
+            UserRepository.create_user(
+                username=f'bulkuser{i}',
+                password='password123',
+                full_name=f'Bulk User {i}',
+                role_id=standard_role.id,
+            )
+
+        total_users = len(UserRepository.get_all())
+        self.assertGreater(total_users, 10)
+
+        page1 = self.client.get('/users?page=1')
+        self.assertEqual(page1.status_code, 200)
+        self.assertIn(b'Page 1 of 2', page1.data)
+        self.assertEqual(page1.data.count(b'btn-edit-user'), 10)
+
+        page2 = self.client.get('/users?page=2')
+        self.assertEqual(page2.status_code, 200)
+        self.assertIn(b'Page 2 of 2', page2.data)
+        self.assertEqual(page2.data.count(b'btn-edit-user'), total_users - 10)
+
+    def test_tab_limit_auto_closes_oldest_tab(self):
+        """Opening more than MAX_OPEN_TABS (5) auto-closes the oldest tab with a notification."""
+        self.login('jbloggs', 'testuser123!')
+
+        # Create 6 accounts so the test is independent of seed data count
+        customer = Customer(first_name='Test', last_name='Customer')
+        db.session.add(customer)
+        db.session.flush()
+        refs = [90001, 90002, 90003, 90004, 90005, 90006]
+        for ref in refs:
+            db.session.add(Account(
+                account_reference=ref,
+                customer_id=customer.id,
+                original_creditor='Test Bank',
+                current_balance=100.00,
+            ))
+        db.session.commit()
+
+        # Open first 5 tabs without auto-closing
+        for ref in refs[:5]:
+            res = self.client.get(f'/search?q={ref}', follow_redirects=True)
+            self.assertEqual(res.status_code, 200)
+
+        # Opening 6th tab auto-closes the oldest (#90001) and shows notification
+        res6 = self.client.get('/search?q=90006', follow_redirects=True)
+        self.assertEqual(res6.status_code, 200)
+        self.assertIn(b'Maximum of 5 open tabs reached', res6.data)
+        self.assertIn(b'#90001', res6.data)
+        self.assertNotIn(b'Switch to account #90001', res6.data)
+        for ref in refs[1:]:
+            self.assertIn(f'Switch to account #{ref}'.encode(), res6.data)
+
+    def test_email_validation(self):
+        """Adding or updating an email requires a valid local@domain.tld format."""
+        self.login('jbloggs', 'testuser123!')
+        account = AccountRepository.get_by_account_reference(10001)
+
+        for bad_email in ('notanemail', 'user@', 'user@domain', 'user name@example.com'):
+            res = self.client.post('/account/10001/emails/add', data={
+                'email_type': 'Personal',
+                'email_address': bad_email,
+            }, follow_redirects=True)
+            self.assertEqual(res.status_code, 200)
+            self.assertIn(b'Please enter a valid email address', res.data)
+            self.assertIsNone(
+                EmailAddress.query.filter_by(customer_id=account.customer_id, email_address=bad_email).first()
+            )
+
+        # Valid email succeeds
+        res_ok = self.client.post('/account/10001/emails/add', data={
+            'email_type': 'Personal',
+            'email_address': 'valid.user@example.co.uk',
+        }, follow_redirects=True)
+        self.assertEqual(res_ok.status_code, 200)
+        created = EmailAddress.query.filter_by(
+            customer_id=account.customer_id,
+            email_address='valid.user@example.co.uk',
+        ).first()
+        self.assertIsNotNone(created)
+
+        # Invalid email on update is also rejected
+        res_bad_update = self.client.post(f'/account/10001/emails/{created.id}/update', data={
+            'email_type': 'Personal',
+            'email_address': 'invalid@nodot',
+        }, follow_redirects=True)
+        self.assertIn(b'Please enter a valid email address', res_bad_update.data)
+        self.assertEqual(db.session.get(EmailAddress, created.id).email_address, 'valid.user@example.co.uk')
 
 
 if __name__ == '__main__':

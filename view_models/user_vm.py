@@ -41,10 +41,17 @@ class UserManagementViewModel:
     users: List[UserRowViewModel] = field(default_factory=list)
     roles: List[RoleOptionViewModel] = field(default_factory=list)
     has_open_tabs: bool = False
+    page: int = 1
+    total_pages: int = 1
+    total_count: Optional[int] = None
+    has_prev: bool = False
+    has_next: bool = False
+    prev_page: Optional[int] = None
+    next_page: Optional[int] = None
 
     @property
     def total_users(self) -> int:
-        return len(self.users)
+        return self.total_count if self.total_count is not None else len(self.users)
 
     @classmethod
     def from_records(
@@ -53,6 +60,13 @@ class UserManagementViewModel:
         roles,
         current_user_id: Optional[int],
         has_open_tabs: bool,
+        page: int = 1,
+        total_pages: int = 1,
+        total_count: Optional[int] = None,
+        has_prev: bool = False,
+        has_next: bool = False,
+        prev_page: Optional[int] = None,
+        next_page: Optional[int] = None,
     ) -> 'UserManagementViewModel':
         user_rows = [
             UserRowViewModel(
@@ -79,4 +93,11 @@ class UserManagementViewModel:
             users=user_rows,
             roles=role_options,
             has_open_tabs=has_open_tabs,
+            page=page,
+            total_pages=total_pages,
+            total_count=total_count,
+            has_prev=has_prev,
+            has_next=has_next,
+            prev_page=prev_page,
+            next_page=next_page,
         )

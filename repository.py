@@ -29,6 +29,10 @@ class UserRepository:
         return User.query.order_by(User.id).all()
 
     @staticmethod
+    def get_paginated(page=1, per_page=10):
+        return User.query.order_by(User.id).paginate(page=page, per_page=per_page, error_out=False)
+
+    @staticmethod
     def get_by_id(user_id):
         return db.session.get(User, user_id)
 

@@ -1,5 +1,5 @@
 """Admin-only user access management controller."""
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, current_app
 from repository import UserRepository, RoleRepository
 from controllers.decorators import admin_required
 from view_models import UserManagementViewModel
@@ -10,13 +10,22 @@ user_bp = Blueprint('users', __name__)
 @user_bp.route('/users')
 @admin_required
 def manage_users():
-    users = UserRepository.get_all()
+    page = max(1, request.args.get('page', 1, type=int))
+    per_page = current_app.config.get('ITEMS_PER_PAGE', 10)
+    pagination = UserRepository.get_paginated(page=page, per_page=per_page)
     roles = RoleRepository.get_all()
     vm = UserManagementViewModel.from_records(
-        users=users,
+        users=pagination.items,
         roles=roles,
         current_user_id=session.get('user_id'),
         has_open_tabs=bool(session.get('open_tabs')),
+        page=pagination.page,
+        total_pages=max(1, pagination.pages),
+        total_count=pagination.total,
+        has_prev=pagination.has_prev,
+        has_next=pagination.has_next,
+        prev_page=pagination.prev_num,
+        next_page=pagination.next_num,
     )
     return render_template('users.html', vm=vm)
 

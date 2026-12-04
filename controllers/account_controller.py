@@ -1,5 +1,6 @@
 """Account controller: search workspace, open tabs, and customer/contact CRUD."""
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
+import re
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, current_app
 from repository import AccountRepository
 from controllers.decorators import login_required
 from view_models import AccountDetailViewModel, SearchStateViewModel
@@ -7,11 +8,24 @@ from view_models import AccountDetailViewModel, SearchStateViewModel
 account_bp = Blueprint('account', __name__)
 
 ALLOWED_PHONE_TYPES = ('Mobile', 'Home', 'Work')
+EMAIL_REGEX = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+
+
+def _is_valid_email(email_address: str) -> bool:
+    return bool(email_address and EMAIL_REGEX.match(email_address))
 
 
 def _add_open_tab(account_ref):
     tabs = list(session.get('open_tabs', []))
+    max_tabs = current_app.config.get('MAX_OPEN_TABS', 5)
     if account_ref not in tabs:
+        if max_tabs > 0:
+            while len(tabs) >= max_tabs:
+                closed_ref = tabs.pop(0)
+                flash(
+                    f'Maximum of {max_tabs} open tabs reached — closed oldest tab (#{closed_ref}).',
+                    'info',
+                )
         tabs.append(account_ref)
         session['open_tabs'] = tabs
         session.modified = True
@@ -240,8 +254,8 @@ def add_email(account_ref):
     email_type = request.form.get('email_type', 'Personal').strip()
     email_address = request.form.get('email_address', '').strip()
 
-    if not email_address or '@' not in email_address:
-        flash('Please enter a valid email address.', 'danger')
+    if not _is_valid_email(email_address):
+        flash('Please enter a valid email address (e.g., name@example.com).', 'danger')
         return redirect(url_for('account.account_detail', account_ref=account_ref))
 
     AccountRepository.add_email(account.customer_id, email_type, email_address)
@@ -260,8 +274,8 @@ def update_email(account_ref, email_id):
     email_type = request.form.get('email_type', 'Personal').strip()
     email_address = request.form.get('email_address', '').strip()
 
-    if not email_address or '@' not in email_address:
-        flash('Please enter a valid email address.', 'danger')
+    if not _is_valid_email(email_address):
+        flash('Please enter a valid email address (e.g., name@example.com).', 'danger')
         return redirect(url_for('account.account_detail', account_ref=account_ref))
 
     AccountRepository.update_email(email, email_type, email_address)
