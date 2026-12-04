@@ -252,6 +252,25 @@ class CabotFinancialTestCase(unittest.TestCase):
         enabled_login = self.login('asmith', 'new_password_123')
         self.assertIn(b'Alice Smith-Lead', enabled_login.data)
 
+    def test_admin_cannot_downgrade_own_role(self):
+        """Logged-in admin cannot change their own role away from admin."""
+        self.login('admin', 'testadmin123!')
+
+        admin_user = UserRepository.get_by_username('admin')
+        standard_role = RoleRepository.get_by_name('standard')
+
+        res = self.client.post(f'/users/{admin_user.id}/update', data={
+            'username': admin_user.username,
+            'full_name': admin_user.full_name,
+            'role_id': standard_role.id,
+            'is_active': 'on'
+        }, follow_redirects=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b'You cannot remove Admin role from your own active account.', res.data)
+
+        refreshed_admin = UserRepository.get_by_id(admin_user.id)
+        self.assertEqual(refreshed_admin.role_name, 'admin')
+
     def test_admin_crud_on_account_details(self):
         """Admin role can update customer info and perform CRUD on phones, emails, and addresses."""
         self.login('admin', 'testadmin123!')
