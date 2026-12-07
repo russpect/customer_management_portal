@@ -90,7 +90,7 @@ class CabotFinancialTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Customer Management Portal', response.data)
         self.assertIn(b'navbar-search-input', response.data)
-        self.assertIn(b'cabot-logo.png', response.data)
+        self.assertIn(b'portal-logo.svg', response.data)
         self.assertNotIn(b'James Holloway', response.data)
         self.assertNotIn(b'Eleanor Pemberton', response.data)
 
